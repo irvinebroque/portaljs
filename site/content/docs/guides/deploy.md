@@ -43,14 +43,61 @@ npx serve out     # preview locally
 Upload `out/` to any static host:
 
 ```bash
+npx cf deploy ./out                      # Cloudflare Workers (static assets)
 npx vercel --prod                        # Vercel
-npx wrangler pages deploy out            # your own Cloudflare Pages
+npx wrangler pages deploy out            # Cloudflare Pages
 netlify deploy --dir=out --prod          # Netlify
 npx gh-pages -d out                      # GitHub Pages
 ```
 
-(For an SSR/CKAN portal that needs a server, deploy to Vercel with `npx vercel` instead of a
-static export, and set env vars like `DMS` in the Vercel dashboard.)
+### Cloudflare Workers
+
+**Static export (`output: 'export'`):** install the [`cf` CLI](https://developers.cloudflare.com/cf/)
+(`npm install --global cf` or run via `npx cf`), build with `npm run build`, and deploy `out/`
+directly as an assets-only Worker with `cf deploy ./out`. No config file is required — `cf` names
+the Worker after `name` in `package.json`. You can also connect your Git repository via
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) or deploy in
+CI with `npx cf deploy ./out` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+([Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+
+To customize the Worker name, custom domains, or 404 behavior (for example, serving Next.js's
+generated `out/404.html`), install `cf` as a dev dependency (`npm install --save-dev cf`) and add an
+optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)
+(add `"type": "module"` to `package.json` — and rename `next.config.js` to `next.config.cjs` if it
+uses `module.exports` — to avoid a Node ESM warning):
+
+```ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-portal",
+    compatibilityDate: "2026-03-01",
+    assets: {
+      notFoundHandling: "404-page",
+    },
+  },
+});
+```
+
+Keep deploying the built export with `cf deploy ./out` (`cloudflare.config.ts` configures runtime
+[static asset behavior](https://developers.cloudflare.com/workers/static-assets/), not an output
+directory path).
+
+**SSR / dynamic routes:** for an SSR or CKAN portal that needs a server runtime on Cloudflare
+Workers, use [vinext](https://vinext.dev/)
+([Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+
+```bash
+npx vinext check                  # check Next.js compatibility
+npx vinext init                   # select Cloudflare Workers
+npm run dev:vinext                # local development
+npm run build:vinext              # production build
+npx @vinext/cloudflare deploy     # deploy to Workers
+```
+
+(You can also deploy an SSR/CKAN portal to Vercel with `npx vercel` instead of a static export,
+and set env vars like `DMS` in the Vercel dashboard.)
 
 ## Notes
 

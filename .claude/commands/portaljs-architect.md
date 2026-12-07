@@ -28,11 +28,11 @@ pulls you off it.
 | **Catalog** | `datasets.json` · git + Frictionless · **DuckLake** · backend-native |
 | **Compute** | papaparse preview · **DuckDB** (Wasm → server) · warehouse engine |
 | **Access** | **static (public)** · runtime + backend RBAC |
-| **Hosting** | **Cloudflare Pages** (static) · Cloudflare Workers (runtime) · any static host |
+| **Hosting** | **Cloudflare Workers** (static assets or SSR runtime) · Cloudflare Pages · any static host |
 | **Metadata** | **Frictionless** profile · extended · custom · multi-profile + DCAT |
 
-Opinionated default stack: `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static on
-Cloudflare Pages, Frictionless metadata. Storage stays **S3-compatible**, so R2 is the
+Opinionated default stack: `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static assets
+on Cloudflare Workers, Frictionless metadata. Storage stays **S3-compatible**, so R2 is the
 default but never a hard lock-in.
 
 ### The two build-time knobs this skill sets
@@ -149,9 +149,14 @@ narrow:
   **downgrade to flat**.
 
 **Access · Hosting:**
-- All public → **static**, hosted on **Cloudflare Pages**.
+- All public → **static**, hosted on **Cloudflare Workers** with
+  [static assets](https://developers.cloudflare.com/workers/static-assets/)
+  (`cf deploy ./out`, optionally configured via
+  [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) —
+  or Cloudflare Pages / any static host).
 - Any private / role-based → **runtime + backend RBAC** (CKAN or OpenMetadata owns
-  policy; PortalJS surfaces it), hosted on **Cloudflare Workers**. Flag this as the
+  policy; PortalJS surfaces it), hosted on **Cloudflare Workers** (using
+  [vinext](https://vinext.dev/) for Next.js SSR). Flag this as the
   larger build (the opt-in runtime mode).
 
 **Metadata:**
@@ -214,7 +219,7 @@ Map the brief to concrete next commands and offer to run the first one:
 | Backend with RBAC / existing CKAN | `/portaljs-connect-ckan` |
 | OpenMetadata backend | `/connect-openmetadata` *(planned)* |
 | Custom / extended / DCAT metadata | `/portaljs-define-schema` — describe a dataset's fields + metadata (Frictionless; DCAT export built later) |
-| Ship it | `/portaljs-deploy` (Cloudflare Pages, or Workers for the runtime mode) |
+| Ship it | `/portaljs-deploy` (PortalJS Arc), or self-host on Cloudflare Workers (`cf deploy ./out` for static exports, [vinext](https://vinext.dev/) for SSR) or Cloudflare Pages |
 
 **Landing the `DATA_QUERY` choice.** The template ships `DATA_QUERY = 'duckdb'` by default,
 so a `duckdb` portal needs no change. Only when the brief downgrades to `flat` (a preview-only
@@ -229,7 +234,7 @@ End by recommending the exact sequence, e.g.:
 ```
 Next: 1) /portaljs-new-portal "<name>" (namespace: <mode>, DATA_QUERY: <flat|duckdb>, language: <lang>)
       2) /portaljs-add-dataset for each source (tier: <LFS|external|inline>)
-      3) /portaljs-deploy to Cloudflare Pages
+      3) /portaljs-deploy (or self-host on Cloudflare Workers with `cf deploy ./out`)
 ```
 If the user says "go", proceed to run `/portaljs-new-portal` with the inferred name, description,
 and namespace mode (skipping the questions `/portaljs-architect` already answered). Skills marked
@@ -243,8 +248,8 @@ and namespace mode (skipping the questions `/portaljs-architect` already answere
 EU data portal.
 ```
 From this the skill infers: multi-publisher open-data portal, analytics-grade volume,
-publishing + harvesting. It recommends **Parquet on R2 + DuckLake + DuckDB**, static on
-**Cloudflare Pages**, **Frictionless + DCAT-AP** metadata, `owner` namespace — data tier
+publishing + harvesting. It recommends **Parquet on R2 + DuckLake + DuckDB**, static assets
+on **Cloudflare Workers**, **Frictionless + DCAT-AP** metadata, `owner` namespace — data tier
 **external** (multi-GB Parquet queried in place on R2) with **LFS** for anything ingested,
 and **`DATA_QUERY = 'duckdb'`** because the brief needs querying, not just preview. It flags
 the DCAT export and Git-LFS ingest as designed-in/built-later, writes `ARCHITECTURE.md`, and

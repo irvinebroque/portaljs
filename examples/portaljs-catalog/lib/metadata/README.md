@@ -152,7 +152,7 @@ fromDCAT(node) / fromDCATCatalog(catalog)              // harvest/import back to
 **The harvest endpoint.** `scripts/generate-dcat.ts` reads the catalog through the
 data provider and writes the feed files under `public/`. It runs automatically on
 `predev`/`prebuild`, so they're always fresh — and because they're static files they
-harvest on **any** host (static Cloudflare Pages, a CDN, a Worker), no runtime
+harvest on **any** host (Cloudflare Workers static assets, a CDN, or Cloudflare Pages), no runtime
 required. Set `SITE_URL` to emit absolute landing/download URLs; without it links are
 root-relative (fine for same-origin harvest).
 

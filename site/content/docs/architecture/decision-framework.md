@@ -50,7 +50,7 @@ Each axis-set resolves into a stack across five slots:
 | **Catalog** | `datasets.json` · git + Frictionless · **DuckLake** · backend-native |
 | **Compute** | papaparse · **DuckDB** (Wasm → server) · warehouse engine |
 | **Access** | **static (public)** · runtime + backend RBAC |
-| **Hosting** | **Cloudflare Pages** (static) · Cloudflare Workers (runtime) · any static host |
+| **Hosting** | **Cloudflare Workers** (static assets or SSR runtime) · Cloudflare Pages · any static host |
 | **Metadata** | **Frictionless** profile · extended · custom · multi-profile + DCAT |
 
 ### Two knobs the build skills read directly
@@ -71,11 +71,11 @@ both in the brief:
 
 When in doubt, PortalJS recommends the **open, cheap, composable** path:
 
-- **git + giftless/R2 + Parquet + DuckLake + DuckDB**, static on **Cloudflare Pages**,
+- **git + giftless/R2 + Parquet + DuckLake + DuckDB**, static assets on **Cloudflare Workers**,
   Frictionless metadata.
 - Storage stays **S3-compatible**, so R2 is the default but never a lock-in.
 - DuckDB is the query engine everywhere — client-side (Wasm) until data size or
-  privacy forces a server (Cloudflare Workers).
+  privacy forces a server (Cloudflare Workers runtime).
 
 ### When to deviate
 

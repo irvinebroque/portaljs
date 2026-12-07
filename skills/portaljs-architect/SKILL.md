@@ -78,9 +78,11 @@ CSVs (some GBs), updated quarterly, all public, and we must publish DCAT-AP for 
 EU data portal.
 ```
 Infers a multi-publisher, analytics-grade portal. Recommends Parquet on R2 + DuckLake +
-DuckDB, static Cloudflare Pages, Frictionless + DCAT-AP metadata, `owner` namespace,
-data tier `external` for the Parquet, `DATA_QUERY=duckdb`. Writes `ARCHITECTURE.md` and
-hands off to `/portaljs-new-portal` then `/portaljs-add-dataset`.
+DuckDB, static assets on Cloudflare Workers (`cf deploy ./out`, optionally configured with
+[`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)),
+Frictionless + DCAT-AP metadata, `owner` namespace, data tier `external` for the Parquet,
+`DATA_QUERY=duckdb`. Writes `ARCHITECTURE.md` and hands off to `/portaljs-new-portal` then
+`/portaljs-add-dataset`.
 
 ### Example 2 — Small nonprofit, no arguments given
 ```
@@ -88,7 +90,7 @@ hands off to `/portaljs-new-portal` then `/portaljs-add-dataset`.
 ```
 Runs the full four-round interview since nothing was pre-filled. Accepting defaults at
 each round lands on the opinionated default stack: repo files or Git-LFS + R2 storage,
-`datasets.json` catalog, DuckDB compute, static access on Cloudflare Pages, Frictionless
+`datasets.json` catalog, DuckDB compute, static assets on Cloudflare Workers, Frictionless
 metadata, `theme` namespace, data tier LFS, `DATA_QUERY=duckdb`.
 
 ### Example 3 — Internal catalog with restricted datasets
@@ -97,8 +99,8 @@ metadata, `theme` namespace, data tier LFS, `DATA_QUERY=duckdb`.
 some of it access-controlled to specific roles.
 ```
 The private-data answer in Round 2 flips Access/Hosting to runtime + backend RBAC on
-Cloudflare Workers — flagged as the larger, opt-in build — while Storage/Catalog/Compute
-still follow the volume-based defaults.
+Cloudflare Workers (using [vinext](https://vinext.dev/) for Next.js SSR) — flagged as the
+larger, opt-in build — while Storage/Catalog/Compute still follow the volume-based defaults.
 
 ## Resources
 - Full workflow: [`.claude/commands/portaljs-architect.md`](https://github.com/datopian/portaljs/blob/main/.claude/commands/portaljs-architect.md)

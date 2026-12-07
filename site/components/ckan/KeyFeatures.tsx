@@ -32,7 +32,7 @@ const features = [
   },
   {
     title: 'Deployment Flexibility',
-    description: 'Deploy on Vercel, Cloudflare Pages, Netlify, or bundle for your own AWS, GCP, or Azure environment for optimal DX.',
+    description: 'Deploy on Vercel, Cloudflare Workers, Cloudflare Pages, Netlify, or bundle for your own AWS, GCP, or Azure environment for optimal DX.',
     icon: 'rocket',
     iconStyle: 'dark:-rotate-[3deg]',
     style: '',

@@ -118,7 +118,7 @@ PortalJS community.
       simplest                       ⭐ open lakehouse (default)        heaviest
                                      (+ DuckLake for living tables)
 
-☁️  Substrate  —  Cloudflare R2 (storage) · Workers (runtime) · D1 (catalog) · Pages (static)
+☁️  Substrate  —  Cloudflare R2 (storage) · Workers (static assets + runtime) · D1 (catalog) · Pages
      object storage stays S3-compatible — R2 is the default, never a lock-in
 ```
 

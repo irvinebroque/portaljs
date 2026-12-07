@@ -11,8 +11,8 @@
 //   public/catalog.<profile>.rdf     — per-profile RDF/XML
 //   public/catalog-feeds.json        — machine-readable index of the emitted feeds
 //
-// Because these are static files they harvest on ANY host (static Cloudflare Pages,
-// a CDN, a Worker) with no runtime. Wired into `predev`/`prebuild` so they're fresh.
+// Because these are static files they harvest on ANY host (Cloudflare Workers static
+// assets, a CDN, or Cloudflare Pages) with no runtime. Wired into `predev`/`prebuild` so they're fresh.
 //
 // Configuration: dcat.config.json in the portal root (see that file). Which profiles
 // to emit, which serializations, and the catalog-level org/contact metadata the

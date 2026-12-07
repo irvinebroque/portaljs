@@ -5,14 +5,14 @@ title: PortalJS - Deploying your PortalJS app
 description: 'Learn how to deploy PortalJS apps to Vercel and Cloudflare'
 ---
 
-Finally, let's learn how to deploy PortalJS apps to Vercel or Cloudflare Pages.
+Finally, let's learn how to deploy PortalJS apps to Vercel or Cloudflare (Workers or Pages).
 
 > [!tip]
-> Although we are using Vercel and Cloudflare Pages in this tutorial, you can deploy apps in any hosting solution you want as a static website by running `npm run export` and distributing the contents of the `out/` folder.
+> Although we are using Vercel and Cloudflare in this tutorial, you can deploy apps in any hosting solution you want as a static website by running `npm run export` and distributing the contents of the `out/` folder.
 
 ## Push to a GitHub repo
 
-The PortalJS app we built up to this point is stored locally. To allow Vercel or Cloudflare Pages to deploy it, we have to push it to GitHub (or another SCM supported by these hosting solutions).
+The PortalJS app we built up to this point is stored locally. To allow Vercel or Cloudflare to deploy it from Git, we have to push it to GitHub (or another SCM supported by these hosting solutions).
 
 - Create a new repository under your GitHub account
 - Add the new remote origin to your PortalJS app
@@ -49,11 +49,53 @@ You can instantly deploy our example app to your Vercel account by clicking the 
 
 This will create a new repository on your GitHub account and deploy it to Vercel. If you are following the tutorial, you can replicate the changes done on your local app to this new repository.
 
+## Deploy to Cloudflare Workers
+
+### Static export
+
+Build your static export (`out/`) with `output: 'export'` and `images: { unoptimized: true }` in `next.config.js`, then deploy directly with the [`cf` CLI](https://developers.cloudflare.com/cf/) — no config file required:
+
+```bash
+npm install --global cf   # or run via npx cf
+npm run build             # writes the static site to out/
+cf deploy ./out           # deploys ./out as an assets-only Worker
+```
+
+You can also connect your GitHub repository directly in the Cloudflare dashboard using [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or deploy from CI with `npx cf deploy ./out` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+
+To customize the Worker name, custom domains, or 404 handling (such as serving Next.js's generated `out/404.html`), install `cf` as a dev dependency (`npm install --save-dev cf`) and add an optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (set `"type": "module"` in `package.json`, renaming `next.config.js` to `next.config.cjs` if it uses `module.exports`):
+
+```ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-data-portal",
+    compatibilityDate: "2026-03-01",
+    assets: {
+      notFoundHandling: "404-page",
+    },
+  },
+});
+```
+
+### Server-side rendering (SSR)
+
+If your PortalJS app uses server-side rendering (`getServerSideProps`, API routes, or dynamic App Router routes), deploy it on Cloudflare Workers with [vinext](https://vinext.dev/) (see [Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+
+```bash
+npx vinext check                  # check Next.js compatibility
+npx vinext init                   # select Cloudflare Workers
+npm run dev:vinext                # local development
+npm run build:vinext              # production build
+npx @vinext/cloudflare deploy     # deploy to Workers
+```
+
 ## Deploy to Cloudflare Pages
 
 To deploy your PortalJS app to Cloudflare Pages, follow this guide:
 
-https://developers.cloudflare.com/pages/framework-guides/deploy-a-nextjs-site/#deploy-with-cloudflare-pages-1
+https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/
 
 Note that you don't have to change anything - just follow the steps, choosing the repository you created.
 

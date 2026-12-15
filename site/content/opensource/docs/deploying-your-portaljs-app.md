@@ -8,7 +8,7 @@ description: 'Learn how to deploy PortalJS apps to Vercel and Cloudflare'
 Finally, let's learn how to deploy PortalJS apps to Vercel or Cloudflare (Workers or Pages).
 
 > [!tip]
-> Although we are using Vercel and Cloudflare in this tutorial, you can deploy apps in any hosting solution you want as a static website by running `npm run export` and distributing the contents of the `out/` folder.
+> Although we are using Vercel and Cloudflare in this tutorial, you can deploy apps in any hosting solution you want as a static website by running `npm run build` with `output: 'export'` and distributing the contents of the `out/` folder.
 
 ## Push to a GitHub repo
 
@@ -56,14 +56,15 @@ This will create a new repository on your GitHub account and deploy it to Vercel
 Build your static export (`out/`) with `output: 'export'` and `images: { unoptimized: true }` in `next.config.js`, then deploy directly with the [`cf` CLI](https://developers.cloudflare.com/cf/) — no config file required:
 
 ```bash
-npm install --global cf   # or run via npx cf
+npm install --global cf@latest
+cf auth login             # sign in locally
 npm run build             # writes the static site to out/
 cf deploy ./out           # deploys ./out as an assets-only Worker
 ```
 
-You can also connect your GitHub repository directly in the Cloudflare dashboard using [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or deploy from CI with `npx cf deploy ./out` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+You can also connect your GitHub repository directly in the Cloudflare dashboard using [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or deploy from CI with a locked dev dependency (`npm install --save-dev cf@latest`) and `npx cf deploy ./out` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)).
 
-To customize the Worker name, custom domains, or 404 handling (such as serving Next.js's generated `out/404.html`), install `cf` as a dev dependency (`npm install --save-dev cf`) and add an optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (set `"type": "module"` in `package.json`, renaming `next.config.js` to `next.config.cjs` if it uses `module.exports`):
+To customize the Worker name, custom domains, or 404 handling (such as serving Next.js's generated `out/404.html`), install `cf` as a dev dependency (`npm install --save-dev cf@latest`) and add an optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (if converting your project to ESM, use `next.config.mjs` with `export default`):
 
 ```ts
 import { defineConfig } from "cf/config";

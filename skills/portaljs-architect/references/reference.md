@@ -11,11 +11,11 @@ Detailed reference for the `portaljs-architect` skill. The executable workflow l
 | Catalog | `datasets.json` · git + Frictionless · **DuckLake** · backend-native |
 | Compute | papaparse preview · **DuckDB** (Wasm → server) · warehouse engine |
 | Access | **static (public)** · runtime + backend RBAC |
-| Hosting | **Cloudflare Pages** (static) · Cloudflare Workers (runtime) · any static host |
+| Hosting | **Cloudflare Workers** (static assets or SSR runtime) · Cloudflare Pages · any static host |
 | Metadata | **Frictionless** profile · extended · custom · multi-profile + DCAT |
 
-Opinionated default stack: `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static on
-Cloudflare Pages, Frictionless metadata. Storage stays S3-compatible, so R2 is the
+Opinionated default stack: `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static assets
+on Cloudflare Workers, Frictionless metadata. Storage stays S3-compatible, so R2 is the
 default but never a hard lock-in.
 
 ## The two build-time knobs
@@ -38,9 +38,12 @@ These are the slots made concrete — the values the build skills actually read.
   git+Frictionless / DuckDB-Wasm; analytics-grade (aggregate/join/filter, or
   many/large datasets) moves to Parquet on R2 / DuckLake / DuckDB; an existing warehouse
   or SQL-native team keeps its backend.
-- **Access/Hosting** is a single fork on public vs. private: any access-controlled data
-  flips the whole portal to runtime + backend RBAC on Cloudflare Workers (the larger,
-  opt-in build), otherwise static on Cloudflare Pages.
+- **Access/Hosting** is a single fork on public vs. private: all public portals default to
+  static assets on Cloudflare Workers (`cf deploy ./out`, optionally configured with
+  [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)
+  — Cloudflare Pages or any static host also works); any access-controlled data flips the
+  whole portal to runtime + backend RBAC on Cloudflare Workers (using
+  [vinext](https://vinext.dev/) for Next.js SSR — the larger, opt-in build).
 - **Metadata** stays Frictionless unless harvesting or standards compliance is named,
   in which case add DCAT (DCAT-AP / national / domain profile as applicable).
 - **Namespace mode** (for `/portaljs-new-portal`): single publisher → `theme`;

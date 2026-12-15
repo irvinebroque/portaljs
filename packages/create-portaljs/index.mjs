@@ -404,7 +404,7 @@ Then run \`claude\` in the project — the PortalJS skills are bundled in
 .claude/commands/, so these work right away:
   /portaljs-add-dataset   ./data/your-file.csv   add data (or /portaljs-add-resource for more files)
   /portaljs-connect-ckan  <ckan-url>             point at a CKAN backend instead
-  /portaljs-deploy                               publish (Cloudflare Pages recommended)
+  /portaljs-deploy                               publish (PortalJS Arc, or self-host on Cloudflare Workers)
 `)
 }
 

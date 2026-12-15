@@ -76,11 +76,11 @@ is never a hard lock-in.
 | Cloudflare | Role |
 |-----------|------|
 | **R2** | object storage — LFS blobs + Parquet (S3-compatible; swappable for S3/GCS/Azure) |
-| **Workers** | the opt-in **runtime** — SSR, auth/RBAC, server-side DuckDB, LFS endpoints |
+| **Workers** | static hosting ([static assets](https://developers.cloudflare.com/workers/static-assets/)) and the opt-in **runtime** — SSR, auth/RBAC, server-side DuckDB, LFS endpoints |
 | **D1** | DuckLake catalog / metadata index |
-| **Pages** | static hosting for the build-time portal |
+| **Pages** | optional static hosting for the build-time portal |
 
-The static-first → runtime fork is concretely **Pages → Workers**.
+The static-first → runtime progression stays on **Cloudflare Workers** (assets-only Worker → full Workers runtime; Cloudflare Pages remains an option for static exports).
 
 ## Sequencing
 
@@ -94,7 +94,7 @@ The static-first → runtime fork is concretely **Pages → Workers**.
    high visible value.
 4. **DCAT interop** — export then import, layered on the profile layer (interop over a
    Frictionless-native model, not the native model).
-5. **RBAC + runtime mode** — auth provider + visibility + Pages→Workers. Last; only
+5. **RBAC + runtime mode** — auth provider + visibility + static→runtime on Workers (or Pages→Workers). Last; only
    advanced/multi-team portals need it.
 
 ## Shipped so far

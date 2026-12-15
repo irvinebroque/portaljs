@@ -15,7 +15,7 @@ PortalJS is Frictionless-native (a dataset is a Data Package — see
 [`/portaljs-define-schema`](/docs/skills/portaljs-define-schema)); **DCAT is the
 serialization + harvest layer on top**. This skill selects one or more DCAT **application
 profiles**, maps every dataset's metadata to them, and writes static feed files at build so
-they harvest on **any** host — static Cloudflare Pages, a CDN, a Worker — with no runtime.
+they harvest on **any** host — Cloudflare Workers (static assets), a CDN, or Cloudflare Pages — with no runtime.
 
 ## When to use it
 

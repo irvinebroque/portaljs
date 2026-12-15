@@ -39,7 +39,7 @@ Nothing is required — with no input it runs the four-round interview.
 
 - An **architecture brief** filling six slots, with one-line reasoning per slot and any
   deviations from the opinionated default called out. The default stack is
-  `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static on Cloudflare Pages, with
+  `git + giftless/R2 + Parquet + DuckLake + DuckDB`, static assets on Cloudflare Workers, with
   Frictionless metadata — kept S3-compatible so R2 is never a hard lock-in.
 - An `ARCHITECTURE.md` written to your project documenting the decision.
 - A **handoff**: the exact next commands (`/portaljs-new-portal` with the inferred namespace mode,
@@ -54,7 +54,7 @@ data portal.
 ```
 
 It infers a multi-publisher open-data portal with analytics-grade data and harvesting
-needs, and recommends **Parquet on R2 + DuckLake + DuckDB**, static on **Cloudflare
-Pages**, **Frictionless + DCAT-AP** metadata, and an `owner` namespace — flagging the
+needs, and recommends **Parquet on R2 + DuckLake + DuckDB**, static assets on **Cloudflare
+Workers**, **Frictionless + DCAT-AP** metadata, and an `owner` namespace — flagging the
 DCAT export and Git-LFS ingest as designed-in but built later — then hands off to
 [`/portaljs-new-portal`](/docs/skills/portaljs-new-portal).
